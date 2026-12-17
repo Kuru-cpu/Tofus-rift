@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tofu’s RIFT</title>
+<link rel="icon" href="/tofus-rift-app-icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#14191a;--card:#1d2425;--line:#2c3638;--ink:#f3efe4;--mute:#97a39f;--win:#9ccf7a;--loss:#ff6b45;--gold:#e8c26a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+.in{max-width:900px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:14px}
+.top{background:#0d1112;border-bottom:1px solid var(--line)}.top .in{height:56px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-size:22px;font-weight:800;letter-spacing:-.5px}.brand b{color:var(--loss)}.brand img{width:34px;height:34px}
+.pill{font-size:13px;color:var(--gold);border:1px solid var(--gold);border-radius:20px;padding:3px 12px;text-decoration:none;white-space:nowrap}
+.tabs{background:#1f3a2e}.tabs .in{overflow-x:auto;gap:2px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:#b9d3c2;font:inherit;font-weight:600;padding:12px 14px;cursor:pointer;white-space:nowrap;border-radius:0}
+.tabs button:hover{color:var(--ink)}.tabs button[aria-current=page]{color:var(--ink);border-color:var(--gold)}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 60px}
+form{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px}
+input,select,button,textarea{font:inherit;color:inherit}
+form input,form select,form button{background:none;border:0;padding:10px 12px;border-radius:10px}
+form input{flex:1;min-width:0}form select{background:var(--line);cursor:pointer}
+button.go{background:var(--loss);color:#1a0a05;font-weight:700;cursor:pointer;border:0;border-radius:10px;padding:10px 16px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#view{margin-top:20px}
+.mute{color:var(--mute)}.small{font-size:14px}.err{color:var(--loss)}.w{color:var(--win)}.l{color:var(--loss)}
+h2{font-size:15px;font-weight:600;color:var(--mute);margin:22px 0 10px}
+.box{background:var(--card);border-radius:14px;padding:6px 14px 12px;margin-bottom:14px}.box h2{margin:12px 0 6px}
+.box h3{font-size:13px;color:var(--mute);margin:12px 0 4px;font-weight:600}
+.top2{display:grid;grid-template-columns:1fr 1.7fr;gap:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.top2,.two{grid-template-columns:1fr}}
+.patch b{font-size:24px;color:var(--gold)}.scroll{max-height:300px;overflow:auto}
+.row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}.row:first-of-type{border-top:0}
+.row img{width:30px;height:30px;border-radius:8px}.row .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .n{width:78px;text-align:right;font-variant-numeric:tabular-nums}.hd{color:var(--mute);font-size:12px}
+button.link{all:unset;cursor:pointer;color:var(--ink)}button.link:hover{color:var(--gold)}button.link:focus-visible{outline:2px solid var(--gold)}
+.chrow{padding:5px 0;border-top:1px solid var(--line);font-size:14px}.chrow b{display:block}.box a{color:var(--gold)}
+.hero{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--card);border-radius:18px;padding:20px}
+.hero img.c{width:84px;height:84px;border-radius:20px}.who{flex:1;min-width:150px}.name{font-size:22px;font-weight:700}.rank{font-size:30px;font-weight:800;color:var(--gold);line-height:1.1}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.g{background:var(--card);border-radius:12px;padding:6px 4px 8px;text-align:center;border-bottom:4px solid var(--loss)}.g.w{border-color:var(--win)}
+.g img{width:44px;height:44px;border-radius:10px;display:block;margin:0 auto 3px}.g span{font-size:12px;color:var(--mute)}
+.champs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.ch{background:var(--card);border-radius:14px;padding:12px;text-align:center}.ch img{width:56px;height:56px;border-radius:14px}
+.tip{background:var(--card);border-left:5px solid var(--loss);border-radius:12px;padding:14px 16px;margin-bottom:10px}.tip.good{border-color:var(--win)}.tip b{display:block;font-size:18px}
+textarea{width:100%;min-height:110px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin-top:10px}
+.cell{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 2px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px}
+.cell:hover{border-color:var(--gold)}.cell img{width:48px;height:48px;border-radius:8px}.cell[hidden]{display:none}
+.sb{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.ab{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.ab img{width:44px;height:44px;border-radius:8px;flex:none}.ab p{margin:2px 0;font-size:14px}
+.statrow{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center;margin:6px 0}.trk{height:8px;border-radius:4px;background:var(--line)}.trk div{height:8px;border-radius:4px;background:var(--gold)}
+footer{margin-top:30px;font-size:12px;color:var(--mute)}
+</style></head><body>
+<header class="top"><div class="in"><a class="brand" href="#home"><img src="/tofus-rift-logo.svg" alt="" onerror="this.style.display='none'"><span>Tofu’s <b>RIFT</b></span></a><a class="pill" id="pp" href="#patch">Patch notes</a></div></header>
+<nav class="tabs" aria-label="Sections"><div class="in" id="tabs"></div></nav>
+<div class="wrap">
+<form id="f"><input id="q" placeholder="Name#TAG" aria-label="Riot ID" required>
+<select id="r" aria-label="Region"><option value="na1">NA</option><option value="euw1">EUW</option><option value="eun1">EUNE</option><option value="kr">KR</option><option value="br1">BR</option><option value="la1">LAN</option><option value="la2">LAS</option><option value="oc1">OCE</option><option value="tr1">TR</option><option value="jp1">JP</option><option value="ru">RU</option><option value="ph2">PH</option><option value="sg2">SG</option><option value="th2">TH</option><option value="tw2">TW</option><option value="vn2">VN</option></select>
+<button class="go">Search</button></form>
+<main id="view"></main>
+<footer>Tofu’s RIFT isn’t endorsed by Riot Games and doesn’t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.<br>Stats come from the Riot API. The coach compares you to rough Gold averages.</footer></div>
+<script>
+const BENCH=[
+{k:'csm',n:'Farming',avg:6.2,hi:1,u:' CS/min',fix:'Practice last-hitting in a custom game for 10 minutes before ranked.'},
+{k:'deaths',n:'Dying too much',avg:5.6,hi:0,u:' deaths/game',fix:'Before pushing a lane, check where the enemy jungler was last seen, and back at low health.'},
+{k:'vpm',n:'Vision',avg:0.9,hi:1,u:' vision/min',fix:'Buy a control ward every back and place it near dragon a minute before it spawns.'},
+{k:'kp',n:'Joining fights',avg:52,hi:1,u:'% kill part.',fix:'After you push a wave, walk toward the fights instead of staying in lane.'},
+{k:'dmg',n:'Damage',avg:20,hi:1,u:'% of team',fix:'Stay alive longer in fights and hit the closest target first.'}];
+const $=s=>document.querySelector(s),view=$('#view');
+function h(t,c,x,kids){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;(kids||[]).forEach(k=>e.appendChild(k));return e}
+const avg=(a,f)=>a.length?a.reduce((s,x)=>s+f(x),0)/a.length:0,pc=v=>Math.round(v*100)+'%';
+async function j(r){const d=await r.json();if(!r.ok)throw new Error(d.error);return d}
+let META={},CHG=null;
+const getMeta=()=>{const r=$('#r').value;return META[r]||(META[r]=fetch('/api/meta?region='+r).then(j).catch(e=>{delete META[r];throw e}))};
+let ALL=null;const getAll=()=>ALL||(ALL=fetch('/api/champions').then(j).catch(e=>{ALL=null;throw e}));
+const getChg=()=>CHG||(CHG=fetch('/api/changes').then(j).catch(e=>{CHG=null;throw e}));
+async function need(p){view.replaceChildren(h('p','mute','Loading… (the first load takes a few seconds)'));try{return await p()}catch(x){view.replaceChildren(h('p','err',x.message||'Something went wrong.'));return null}}
+const icon=(d,id,cls)=>{const i=new Image();i.src='https://ddragon.leagueoflegends.com/cdn/'+d.version+'/img/champion/'+id+'.png';i.alt='';i.loading='lazy';if(cls)i.className=cls;return i};
+function searchFor(n,t){$('#q').value=n+'#'+t;$('#f').requestSubmit()}
+function playerRows(d,box,n){d.players.slice(0,n).forEach((p,i)=>{const b=h('button','link',p.name+' #'+p.tag);b.onclick=()=>searchFor(p.name,p.tag);
+ box.append(h('div','row',null,[h('span','mute',String(i+1)),h('span','grow',null,[b]),h('span','n',p.lp+' LP'),h('span','n mute small',p.w+'W '+p.l+'L')]))})}
+function champBtn(c){const b=h('button','link',c.name);b.onclick=()=>{location.hash='champion/'+c.id};return b}
+function champRows(d,box,list){list.forEach(c=>{const w=h('span','n',c.win==null?'–':pc(c.win));if(c.win!=null)w.style.color=c.win>=.5?'var(--win)':'var(--loss)';
+ box.append(h('div','row',null,[icon(d,c.id),h('span','grow',null,[champBtn(c)]),h('span','n',pc(c.pick)),h('span','n',pc(c.ban)),w]))})}
+function chgFill(box,d){
+ const sec=(t,rows)=>{box.append(h('h3',null,t));if(!rows.length)box.append(h('p','mute small','None detected.'));rows.forEach(x=>box.append(h('div','chrow',null,[h('b',null,x.name),h('span','mute small',x.changes.join(' · '))])))};
+ box.replaceChildren(h('h2',null,'Changes: patch '+d.from+' to '+d.to));sec('Champions',d.champs);sec('Items',d.items);
+ if(d.added.length)box.append(h('h3',null,'New items'),h('p','small',d.added.join(', ')));
+ if(d.removed.length)box.append(h('h3',null,'Removed items'),h('p','small',d.removed.join(', ')));
+ const a=h('a',null,'Official patch notes');a.href='https://www.leagueoflegends.com/en-us/news/tags/patch-notes/';a.target='_blank';a.rel='noopener';
+ box.append(h('p','mute small','Stat and item numbers found by comparing game data. Ability and effect tweaks are only in the official notes: ',[a]))}
+const CLASSTIP={Fighter:'Fighters win by trading well and staying in the fight. Fight near your wave, use your cooldowns on the target that matters, and look for side-lane pressure when your team can defend.',Tank:'Tanks start fights and protect carries. Engage when your damage dealers are ready, soak the first abilities, and save crowd control for the enemy carry.',Mage:'Mages deal damage from range. Farm safely, keep your distance, save one escape or crowd control for dives, and trade when the enemy’s key ability is on cooldown.',Assassin:'Assassins kill one target quickly. Wait for the enemy’s escape to be used, come from the side instead of the front, and leave right after the kill.',Marksman:'Marksmen deal steady damage. Farm well, stay behind your front line, and hit the closest safe target instead of chasing.',Support:'Supports protect and set up their team. Keep vision up, stay near your carry in lane, and save your key ability for the moment that changes a fight.'};
+const VIEWS={
+ async home(){const d=await need(getMeta);if(!d)return;
+  const left=h('div','box',null,[h('div','patch',null,[h('b',null,'Patch '+d.patch)]),h('div','mute small','live · from '+d.sample.games+' recent ranked games of the top '+d.sample.players+' players'),h('p','mute small','Small sample of the very best players, not everyone. Win rates show once a champion has 3+ games.')]);
+  const chg=h('div','box scroll',null,[h('h2',null,'Loading patch changes…')]);
+  const pl=h('div','box',null,[h('h2',null,'Top players right now')]);playerRows(d,pl,10);
+  const ch=h('div','box',null,[h('h2',null,'Champions in top-player games'),h('div','row hd',null,[h('span','grow','Champion'),h('span','n','Pick'),h('span','n','Ban'),h('span','n','Win')])]);champRows(d,ch,d.champs);
+  view.replaceChildren(h('div','top2',null,[left,chg]),h('div','two',null,[pl,ch]));
+  getChg().then(c=>chgFill(chg,c)).catch(x=>chg.replaceChildren(h('h2',null,'Patch changes'),h('p','err',x.message)))},
+ async champions(){const r=await need(()=>Promise.all([getMeta().catch(()=>null),getAll()]));if(!r)return;const [d,all]=r;view.replaceChildren();
+  if(d){let key='pick';const box=h('div','box');view.append(box);
+   const draw=()=>{const list=d.champs.slice().sort((a,b)=>(b[key]??-1)-(a[key]??-1));
+    const hd=h('div','row hd',null,[h('span','grow','Champion (tap a column to sort)')]);
+    [['pick','Pick'],['ban','Ban'],['win','Win']].forEach(([k,t])=>{const b=h('button','link',t+(key==k?' ▾':''));b.onclick=()=>{key=k;draw()};hd.append(h('span','n',null,[b]))});
+    box.replaceChildren(h('h2',null,'Popular in top-player games, patch '+d.patch),hd);champRows(d,box,list);
+    box.append(h('p','mute small','Sample: '+d.sample.games+' recent ranked games of the top '+d.sample.players+' players. Tap a champion for its guide.'))};draw()}
+  const inp=h('input','sb');inp.placeholder='Search '+all.champs.length+' champions';inp.setAttribute('aria-label','Search champions');
+  const grid=h('div','cgrid');const cells=all.champs.map(c=>{const b=h('button','cell',null,[icon(all,c.id),h('span',null,c.name)]);b.dataset.n=c.name.toLowerCase();b.onclick=()=>{location.hash='champion/'+c.id};grid.append(b);return b});
+  inp.oninput=()=>{const q=inp.value.toLowerCase().trim();cells.forEach(b=>{b.hidden=!b.dataset.n.includes(q)})};
+  view.append(h('div','box',null,[h('h2',null,'All champions, with guides'),inp,grid]))},
+ async guide(id){const d=await need(async()=>j(await fetch('/api/champion?id='+encodeURIComponent(id))));if(!d)return;
+  const img=(p,cls)=>{const i=new Image();i.src='https://ddragon.leagueoflegends.com/cdn/'+d.version+'/img/'+p;i.alt='';if(cls)i.className=cls;return i};
+  const back=h('button','link','← All champions');back.onclick=()=>{location.hash='champions'};
+  const df=d.info.difficulty,dl=df<=3?'Easy':df<=7?'Medium':'Hard';
+  const bar=(n,v)=>{const f=h('div');f.style.width=v*10+'%';const t=h('div','trk',null,[f]);return h('div','statrow',null,[h('span','small',n),t])};
+  const tips=a=>a&&a.length?a.map(t=>h('div','chrow',t)):[h('p','mute small','No tips listed.')];
+  const role=CLASSTIP[d.tags[0]]||'';
+  const ab=h('div','box',null,[h('h2',null,'Abilities')]);
+  ab.append(h('div','ab',null,[img('passive/'+d.passive.image),h('div',null,null,[h('b',null,'Passive: '+d.passive.name),h('p','mute',d.passive.description)])]));
+  d.spells.forEach((s,i)=>{const st=['Cooldown '+s.cd+'s',s.cost?'Cost '+s.cost:'','Range '+s.range].filter(Boolean).join(' · ');
+   ab.append(h('div','ab',null,[img('spell/'+s.image),h('div',null,null,[h('b',null,'QWER'[i]+': '+s.name),h('p','mute',s.description),h('p','small',st)])]))});
+  view.replaceChildren(back,
+   h('div','hero',null,[img('champion/'+d.id+'.png','c'),h('div','who',null,[h('div','name',d.name),h('div','mute',d.title),h('div','mute small',d.tags.join(' · ')+' · '+dl+' to play')])]),
+   h('div','box',null,[h('h2',null,'Overview'),bar('Attack',d.info.attack),bar('Defense',d.info.defense),bar('Magic',d.info.magic),bar('Difficulty',df)]),
+   h('div','box',null,[h('h2',null,'How to play '+d.name),h('p','small',role)].concat(tips(d.allytips))),
+   h('div','box',null,[h('h2',null,'How to play against '+d.name)].concat(tips(d.enemytips))),ab,
+   h('p','mute small','Tips and abilities come from Riot’s own champion data. Runes and item builds change every patch and aren’t in Riot’s data, so check the patch changes tab and your own recent games.'))},
+ async leaderboard(){const d=await need(getMeta);if(!d)return;const box=h('div','box',null,[h('h2',null,'Top Challenger players, '+$('#r').selectedOptions[0].text)]);playerRows(d,box,10);
+  box.append(h('p','mute small','Tap a name to see their profile.'));view.replaceChildren(box)},
+ async patch(){const d=await need(getChg);if(!d)return;const box=h('div','box');chgFill(box,d);view.replaceChildren(box)},
+ multi(){const ta=h('textarea');ta.placeholder='One Riot ID per line, up to 5\nName#TAG';ta.setAttribute('aria-label','Riot IDs');const b=h('button','go','Compare'),res=h('div','box');
+  b.onclick=async()=>{const ids=ta.value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,5);if(!ids.length)return;b.disabled=true;
+   res.replaceChildren(h('h2',null,'Results'),h('div','row hd',null,[h('span','grow','Player'),h('span','n','Rank'),h('span','n','Last 10'),h('span','n','Top champ')]));
+   for(const id of ids){const [n,...t]=id.split('#');const row=h('div','row',null,[h('span','grow mute',id+' …')]);res.append(row);
+    try{const d=await j(await fetch('/api/summoner?name='+encodeURIComponent(n)+'&tag='+encodeURIComponent(t.join('#'))+'&region='+$('#r').value));
+     const w=d.matches.filter(m=>m.win).length,bt=h('button','link',d.name+' #'+d.tag);bt.onclick=()=>searchFor(d.name,d.tag);
+     row.replaceChildren(h('span','grow',null,[bt]),h('span','n',d.rank?d.rank.tier[0]+d.rank.tier.slice(1).toLowerCase()+' '+d.rank.div:'Unranked'),h('span','n',d.matches.length?w+'W '+(d.matches.length-w)+'L':'–'),h('span','n mute small',d.mastery[0]?d.mastery[0].name:'–'))}
+    catch(x){row.replaceChildren(h('span','grow',id),h('span','err small',x.message))}}b.disabled=false};
+  view.replaceChildren(h('div','box',null,[h('h2',null,'Compare up to 5 players'),ta,h('p',null,null,[b])]),res)}
+};
+const TABS=[['home','Home'],['champions','Champions'],['leaderboard','Leaderboard'],['patch','Patch changes'],['multi','Multi-search']];
+const bar=$('#tabs');
+function mark(t){bar.querySelectorAll('button').forEach(b=>b.dataset.t==t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
+function route(){const t=location.hash.slice(1);if(t.startsWith('champion/')){mark('champions');VIEWS.guide(decodeURIComponent(t.slice(9)));return}const k=VIEWS[t]?t:'home';mark(k);VIEWS[k]()}
+TABS.forEach(([k,t])=>{const b=h('button',null,t);b.dataset.t=k;b.onclick=()=>{if(location.hash==='#'+k)route();else location.hash=k};bar.append(b)});
+addEventListener('hashchange',route);
+$('#r').onchange=()=>{const t=location.hash.slice(1);if(['','home','champions','leaderboard'].includes(t))route()};
+getChg().then(c=>{$('#pp').textContent='Patch '+c.to}).catch(()=>{});
+function show(d){
+ view.replaceChildren();const img=id=>icon(d,id);
+ const r=d.rank,rank=r?r.tier[0]+r.tier.slice(1).toLowerCase()+' '+r.div:'Unranked';
+ const hero=h('div','hero');if(d.mastery[0])hero.append(icon(d,d.mastery[0].id,'c'));
+ hero.append(h('div','who',null,[h('div','name',d.name+' #'+d.tag),h('div','rank',rank),h('div','mute small',r?r.lp+' LP, '+r.w+'W '+r.l+'L ('+pc(r.w/(r.w+r.l))+' win rate)':'Level '+d.level)]));
+ view.append(hero);const w=d.matches.filter(m=>m.win).length;
+ view.append(h('h2',null,'Last '+d.matches.length+' ranked games: '+w+' won, '+(d.matches.length-w)+' lost'));
+ if(!d.matches.length)view.append(h('p','mute','No recent ranked games.'));
+ const gs=h('div','games');d.matches.forEach(m=>{const g=h('div','g'+(m.win?' w':''),null,[img(m.champ),h('span',null,m.k+'/'+m.d+'/'+m.a)]);g.title=m.champ+(m.win?' win':' loss');gs.append(g)});view.append(gs);
+ view.append(h('h2',null,'Best champions'));const cs=h('div','champs');
+ d.mastery.slice(0,3).forEach(m=>cs.append(h('div','ch',null,[img(m.id),h('div',null,m.name),h('div','mute small','Level '+m.level)])));view.append(cs);
+ if(d.matches.length){
+  const me={csm:avg(d.matches,m=>m.cs/m.mins),deaths:avg(d.matches,m=>m.d),vpm:avg(d.matches,m=>m.vision/m.mins),kp:avg(d.matches,m=>m.kp)*100,dmg:avg(d.matches,m=>m.dmg)*100};
+  const L=BENCH.map(b=>{const g=(me[b.k]-b.avg)/b.avg;return{b,v:me[b.k],s:b.hi?g:-g}}).sort((a,c)=>a.s-c.s);
+  const bad=L[0],good=L[L.length-1],f=o=>o.v.toFixed(1)+o.b.u+' (Gold avg '+o.b.avg+')';
+  view.append(h('h2',null,'Fix this first'));
+  view.append(bad.s<0?h('div','tip',null,[h('b',null,bad.b.n),h('div','mute small','You: '+f(bad)),h('div',null,bad.b.fix)]):h('div','tip good',null,[h('b',null,'No weak spots'),h('div',null,'You beat the Gold average in everything we track.')]));
+  if(good.s>0)view.append(h('div','tip good',null,[h('b',null,'Your strength: '+good.b.n.toLowerCase()),h('div','mute small','You: '+f(good))]))}}
+$('#f').onsubmit=async e=>{e.preventDefault();mark('');const [n,...t]=$('#q').value.split('#');
+ const d=await need(async()=>j(await fetch('/api/summoner?name='+encodeURIComponent(n)+'&tag='+encodeURIComponent(t.join('#'))+'&region='+$('#r').value)));if(d)show(d)};
+route();
+</script></body></html>
